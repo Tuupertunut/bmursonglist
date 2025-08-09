@@ -2,12 +2,6 @@
 <html>
 
 <head>
-  <script>
-    window.rawItems = `
-enter song list here
-`.trim();
-  </script>
-
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ultrastar Songs</title>
@@ -509,6 +503,11 @@ enter song list here
 
   <script src="https://cdn.jsdelivr.net/npm/fuzzysort@3.1.0/fuzzysort.min.js"></script>
   <script>
+    // Songs are loaded from songs.txt on server side
+    const RAW_ITEMS = `
+<!--#include virtual="songs.txt"-->
+`;
+
     // Configuration constants
     const CONFIG = {
       SEARCH_LIMIT: 500,
@@ -691,7 +690,7 @@ enter song list here
 
     class UltrastarSongsList {
       constructor() {
-        this.items = this.parseItems(window.rawItems);
+        this.items = this.parseItems(RAW_ITEMS);
         this.bookmarkedSet = new Set();
         this.i18n = new LocalizationManager();
         this.elements = this.getElements();
