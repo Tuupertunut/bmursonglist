@@ -82,6 +82,8 @@
       padding: 8px;
       z-index: 10;
       border-bottom: 1px solid var(--border-color);
+      max-height: 100vh;
+      overflow-y: auto;
 
       .header-top {
         display: flex;
@@ -273,7 +275,7 @@
       SEARCH_LIMIT: 500,
       HIGHLIGHT_OPEN: '<span class="highlight">',
       HIGHLIGHT_CLOSE: "</span>",
-      SCROLL_OFFSET: -300,
+      SCROLL_OFFSET: 350,
       ALPHABET: ["0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")],
       FALLBACK_SEARCH: typeof window.fuzzysort === "undefined",
       STORAGE_KEY: "ultrastar-bookmarks",
@@ -609,10 +611,9 @@
           Object.assign(anchor.style, {
             display: "block",
             position: "relative",
-            top: `${CONFIG.SCROLL_OFFSET}px`,
             height: "1px",
             visibility: "hidden",
-            scrollMarginBlockStart: "200px",
+            scrollMarginBlockStart: `${CONFIG.SCROLL_OFFSET}px`,
           });
           sectionDiv.appendChild(anchor);
         }
