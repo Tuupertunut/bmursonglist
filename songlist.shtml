@@ -757,10 +757,7 @@
       }
 
       parseItems(rawItems) {
-        return rawItems
-          .split("\n")
-          .map((item) => item.trim())
-          .filter((item) => item.length > 0);
+        return rawItems.trim().split("\n");
       }
 
       getElements() {
