@@ -271,7 +271,6 @@
     // Configuration constants
     const CONFIG = {
       SEARCH_LIMIT: 500,
-      ALLOW_TYPO: true,
       HIGHLIGHT_OPEN: '<span class="highlight">',
       HIGHLIGHT_CLOSE: "</span>",
       SCROLL_OFFSET: -300,
@@ -281,27 +280,23 @@
     };
 
     class SearchEngine {
-      static search(query, items, options = {}) {
+      static search(query, items) {
         if (CONFIG.FALLBACK_SEARCH) {
-          return this.fallbackSearch(query, items, options);
+          return this.fallbackSearch(query, items);
         }
 
         try {
-          return window.fuzzysort.go(query, items, {
-            limit: options.limit || CONFIG.SEARCH_LIMIT,
-            allowTypo: options.allowTypo !== false,
-          });
+          return window.fuzzysort.go(query, items, { limit: CONFIG.SEARCH_LIMIT });
         } catch (error) {
           console.warn(
             "Fuzzysort failed, falling back to substring search:",
             error
           );
-          return this.fallbackSearch(query, items, options);
+          return this.fallbackSearch(query, items);
         }
       }
 
-      static fallbackSearch(query, items, options = {}) {
-        const limit = options.limit || CONFIG.SEARCH_LIMIT;
+      static fallbackSearch(query, items) {
         const searchTerms = query
           .toLowerCase()
           .split(/\s+/)
@@ -341,7 +336,7 @@
           })
           .filter((result) => result !== null)
           .sort((a, b) => b.score - a.score)
-          .slice(0, limit);
+          .slice(0, CONFIG.SEARCH_LIMIT);
 
         return results;
       }
@@ -639,10 +634,7 @@
       }
 
       renderSearchResults(filter) {
-        const results = SearchEngine.search(filter, this.items, {
-          limit: CONFIG.SEARCH_LIMIT,
-          allowTypo: CONFIG.ALLOW_TYPO,
-        });
+        const results = SearchEngine.search(filter, this.items);
 
         const filteredItems = results.map((result) => result.target);
         const highlightMap = {};
