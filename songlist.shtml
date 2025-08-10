@@ -515,9 +515,7 @@
       HIGHLIGHT_OPEN: '<span class="highlight">',
       HIGHLIGHT_CLOSE: "</span>",
       SCROLL_OFFSET: -300,
-      ALPHABET: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),
-      FIRST_ROW: ["0-9", ..."ABCDEFGHIJKLM".split("")],
-      SECOND_ROW: ["N", ..."OPQRSTUVWXYZ".split("")],
+      ALPHABET: ["0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")],
       FALLBACK_SEARCH: typeof window.fuzzysort === "undefined",
       STORAGE_KEY: "ultrastar-bookmarks",
     };
@@ -933,16 +931,12 @@
         };
 
         // Mobile navigation (horizontal rows)
-        const row1 = createRow(CONFIG.FIRST_ROW);
-        const row2 = createRow(CONFIG.SECOND_ROW);
-        this.elements.jumpNav.appendChild(row1);
-        this.elements.jumpNav.appendChild(row2);
+        const row = createRow(CONFIG.ALPHABET);
+        this.elements.jumpNav.appendChild(row);
 
         // Desktop sidebar navigation (vertical layout)
-        const sidebarRow1 = createRow(CONFIG.FIRST_ROW);
-        const sidebarRow2 = createRow(CONFIG.SECOND_ROW);
-        this.elements.sidebarJumpNav.appendChild(sidebarRow1);
-        this.elements.sidebarJumpNav.appendChild(sidebarRow2);
+        const sidebarRow = createRow(CONFIG.ALPHABET);
+        this.elements.sidebarJumpNav.appendChild(sidebarRow);
       }
 
       scrollToSection(letter) {
