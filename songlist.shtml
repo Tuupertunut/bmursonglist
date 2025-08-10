@@ -85,7 +85,6 @@
 
       .header-top {
         display: flex;
-        justify-content: space-between;
         align-items: center;
         margin-bottom: 8px;
 
@@ -93,42 +92,6 @@
           margin: 0;
           font-size: 1.3rem;
           color: var(--text-accent);
-        }
-
-        #lang-toggle {
-          all: unset;
-          color: var(--text-primary);
-          cursor: pointer;
-
-          user-select: none;
-
-          display: flex;
-          gap: 4px;
-          align-items: center;
-          font-size: 0.8rem;
-
-          span {
-            &.divider {
-              color: var(--text-primary);
-              opacity: 0.5;
-            }
-
-            &:not(.divider) {
-              padding: 4px 8px;
-              border-radius: 3px;
-              transition: background 0.2s, color 0.2s;
-            }
-
-            &.active {
-              background: var(--text-accent);
-              color: var(--bg-primary);
-            }
-
-            &:hover:not(.active) {
-              background: var(--bg-tertiary);
-              color: var(--text-accent);
-            }
-          }
         }
       }
 
@@ -281,11 +244,6 @@
   <header>
     <div class="header-top">
       <h1>Ultrastar Songs</h1>
-      <button id="lang-toggle">
-        <span id="langEn" class="active">EN</span>
-        <span class="divider">|</span>
-        <span id="langFi">FI</span>
-      </button>
     </div>
     <div class="search-wrapper">
       <input type="text" id="searchInput" placeholder="Search..." />
@@ -321,67 +279,6 @@
       FALLBACK_SEARCH: typeof window.fuzzysort === "undefined",
       STORAGE_KEY: "ultrastar-bookmarks",
     };
-
-    // Localization
-    const LOCALES = {
-      en: {
-        title: "Ultrastar Songs",
-        searchPlaceholder: "Search...",
-        clearTitle: "Clear",
-        surpriseTitle: "Surprise me",
-        searchResults: "Search Results",
-        noSearchResults: "No search results",
-        noResultsMessage: (query) =>
-          `No songs found matching "${query}". Try a different search term.`,
-        errorMessage: "Error loading content. Please refresh the page.",
-        failedToLoad:
-          "Failed to load application. Please refresh the page or whine in the Klusteri Karaoke Telegram channel.",
-        bookmarks: "Bookmarks",
-      },
-      fi: {
-        title: "Ultrastar-kappaleet",
-        searchPlaceholder: "Hae...",
-        clearTitle: "Tyhjennä",
-        surpriseTitle: "Yllätä minut",
-        searchResults: "Hakutulokset",
-        noSearchResults: "Ei hakutuloksia",
-        noResultsMessage: (query) =>
-          `Haulle "${query}" ei löytynyt kappaleita. Kokeile toista hakusanaa.`,
-        errorMessage: "Virhe sisällön lataamisessa. Päivitä sivu.",
-        failedToLoad:
-          "Sovelluksen lataaminen epäonnistui. Päivitä sivu tai valita Klusterin Karaoke Telegram-kanavalla.",
-        bookmarks: "Kirjanmerkit",
-      },
-    };
-
-    class LocalizationManager {
-      constructor() {
-        this.currentLocale = this.detectLocale();
-      }
-
-      detectLocale() {
-        const browserLang = navigator.language || navigator.userLanguage;
-        const langCode = browserLang.split("-")[0].toLowerCase();
-        return LOCALES[langCode] ? langCode : "en";
-      }
-
-      setLocale(locale) {
-        if (LOCALES[locale]) {
-          this.currentLocale = locale;
-          return true;
-        }
-        return false;
-      }
-
-      t(key, ...args) {
-        const value = LOCALES[this.currentLocale][key];
-        return typeof value === "function" ? value(...args) : value;
-      }
-
-      updatePageTitle() {
-        document.title = this.t("title");
-      }
-    }
 
     class SearchEngine {
       static search(query, items, options = {}) {
@@ -492,34 +389,10 @@
       constructor() {
         this.items = this.parseItems(RAW_ITEMS);
         this.bookmarkedSet = new Set();
-        this.i18n = new LocalizationManager();
         this.elements = this.getElements();
         this.loadBookmarks();
         this.showSearchEngineStatus();
-        this.updateLocalization();
         this.init();
-      }
-
-      updateLocalization() {
-        this.i18n.updatePageTitle();
-
-        // Update header title
-        const h1 = document.querySelector("h1");
-        if (h1) h1.textContent = this.i18n.t("title");
-
-        // Update search placeholder
-        this.elements.searchInput.placeholder =
-          this.i18n.t("searchPlaceholder");
-
-        // Update button titles
-        this.elements.clearBtn.title = this.i18n.t("clearTitle");
-        this.elements.randomBtn.title = this.i18n.t("surpriseTitle");
-
-        // Update bookmarks summary
-        this.elements.bookmarksSummary.textContent = this.i18n.t("bookmarks");
-
-        // Update language toggle state
-        this.updateLanguageToggle();
       }
 
       loadBookmarks() {
@@ -568,9 +441,6 @@
           bookmarkedDetails: document.getElementById("bookmarkedDetails"),
           bookmarksSummary: document.getElementById("bookmarksSummary"),
           bookmarkedList: document.getElementById("bookmarkedList"),
-          langToggle: document.getElementById("lang-toggle"),
-          langEn: document.getElementById("langEn"),
-          langFi: document.getElementById("langFi"),
         };
 
         // Validate all elements exist
@@ -600,35 +470,6 @@
         this.elements.randomBtn.addEventListener("click", () => {
           this.selectRandomItem();
         });
-
-        this.elements.langToggle.addEventListener("click", () => {
-          this.toggleLanguage();
-        });
-      }
-
-      switchLanguage(locale) {
-        if (this.i18n.setLocale(locale)) {
-          this.updateLocalization();
-          this.updateLanguageToggle();
-          // Re-render to update any displayed text
-          this.render(this.elements.searchInput.value);
-        }
-      }
-
-      toggleLanguage() {
-        const newLocale = this.i18n.currentLocale === "en" ? "fi" : "en";
-        this.switchLanguage(newLocale);
-      }
-
-      updateLanguageToggle() {
-        this.elements.langEn.classList.toggle(
-          "active",
-          this.i18n.currentLocale === "en"
-        );
-        this.elements.langFi.classList.toggle(
-          "active",
-          this.i18n.currentLocale === "fi"
-        );
       }
 
       handleSearch() {
@@ -816,9 +657,9 @@
           const noResultsDiv = document.createElement("div");
           noResultsDiv.className = "section";
           const heading = document.createElement("h2");
-          heading.textContent = this.i18n.t("noSearchResults");
+          heading.textContent = "No search results";
           const message = document.createElement("p");
-          message.textContent = this.i18n.t("noResultsMessage", filter);
+          message.textContent = `No songs found matching "${filter}". Try a different search term.`;
           message.style.fontSize = "1.1rem";
           message.style.color = "var(--text-primary)";
           message.style.marginTop = "20px";
@@ -827,7 +668,7 @@
           this.elements.container.appendChild(noResultsDiv);
         } else {
           const section = this.createSection(
-            this.i18n.t("searchResults"),
+            "Search Results",
             filteredItems,
             highlightMap
           );
@@ -872,9 +713,9 @@
           this.updateBookmarkedList();
         } catch (error) {
           console.error("Error rendering list:", error);
-          this.elements.container.innerHTML = `<p>${this.i18n.t(
-            "errorMessage"
-          )}</p>`;
+          this.elements.container.innerHTML = `<p>
+            Error loading content. Please refresh the page.
+          </p>`;
         }
       }
     }
@@ -884,8 +725,9 @@
       new UltrastarSongsList();
     } catch (error) {
       console.error("Failed to initialize application:", error);
-      const i18n = new LocalizationManager();
-      document.body.innerHTML = `<p>${i18n.t("failedToLoad")}</p>`;
+      document.body.innerHTML = `<p>
+        Failed to load application. Please refresh the page or whine in the Klusteri Karaoke Telegram channel.
+      </p>`;
     }
   </script>
 </body>
